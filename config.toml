@@ -1,0 +1,132 @@
+# Configuration for pokedexCards.py
+#
+# Edit these values to adapt the look and behavior of the program to your
+# taste: no need to touch the Python code for it.
+
+[general]
+language = "es"  # "es" (español) or "en" (English)
+
+[screen]
+# Target resolution. Defaults to the Xteink X4's, in portrait mode.
+width = 480
+height = 800
+margin = 24          # outer content margin
+gap = 18             # vertical spacing between blocks (card, sprite, boxes...)
+corner_radius = 14   # corner radius of the rounded boxes
+
+[paths]
+font = "fonts/Jersey10-Regular.ttf"      # font used
+data_dir = "api-data/data/api/v2"        # PokeAPI dump (github.com/PokeAPI/api-data)
+sprites_dir = "sprites/sprites/pokemon"  # sprites/pokemon/*.png (github.com/PokeAPI/sprites)
+output_dir = "outputs"
+
+[fonts]
+# Font sizes for each part of the card.
+header = 24   # "POKÉDEX" header title
+card = 22     # number, name, genus and generation of the top card
+section = 19  # box titles ("STATS", "POKÉDEX ENTRY"...)
+body = 19     # everything else: stats, types, data and pokédex entry
+
+[sprite]
+base_scale = 2.5         # pixel-art sprite scale factor (if it fits its slot)
+brightness_ceiling = 215 # grayscale brightness ceiling (0-255)
+outline_color = 255      # color of the 1px outline around the sprite (0-255)
+outline_width = 1        # width of that outline, in pixels
+
+[stats]
+max = 255 # value used to compute the relative width of the stat bars
+order = ["hp", "attack", "defense", "special-attack", "special-defense", "speed"]
+bar_segments = 15      # number of "blocks" each bar is divided into
+segment_gap = 2         # gap between segments, in pixels
+label_width = 92        # width reserved for the stat label
+bar_right_margin = 40   # space left free to the right of the bar, for the number
+
+[stats.names.es]
+hp = "PS"
+attack = "Ataque"
+defense = "Defensa"
+special-attack = "At. Esp."
+special-defense = "Def. Esp."
+speed = "Velocidad"
+
+[stats.names.en]
+hp = "HP"
+attack = "Attack"
+defense = "Defense"
+special-attack = "Sp. Atk"
+special-defense = "Sp. Def"
+speed = "Speed"
+
+[types.names.es]
+normal = "Normal"
+fire = "Fuego"
+water = "Agua"
+electric = "Eléctrico"
+grass = "Planta"
+ice = "Hielo"
+fighting = "Lucha"
+poison = "Veneno"
+ground = "Tierra"
+flying = "Volador"
+psychic = "Psíquico"
+bug = "Bicho"
+rock = "Roca"
+ghost = "Fantasma"
+dragon = "Dragón"
+dark = "Siniestro"
+steel = "Acero"
+fairy = "Hada"
+
+[types.names.en]
+normal = "Normal"
+fire = "Fire"
+water = "Water"
+electric = "Electric"
+grass = "Grass"
+ice = "Ice"
+fighting = "Fighting"
+poison = "Poison"
+ground = "Ground"
+flying = "Flying"
+psychic = "Psychic"
+bug = "Bug"
+rock = "Rock"
+ghost = "Ghost"
+dragon = "Dragon"
+dark = "Dark"
+steel = "Steel"
+fairy = "Fairy"
+
+# Fixed UI texts for the card, in each supported language.
+[texts.es]
+height = "ALTURA:"
+weight = "PESO:"
+ratio = "RATIO:"
+total = "TOTAL"
+stats_title = "ESTADÍSTICAS"
+entry_title = "ENTRADA POKÉDEX"
+gen_prefix = "GEN."
+number_prefix = "N."
+no_description = "Sin descripción disponible."
+
+[texts.en]
+height = "HEIGHT:"
+weight = "WEIGHT:"
+ratio = "RATE:"
+total = "TOTAL"
+stats_title = "STATS"
+entry_title = "POKÉDEX ENTRY"
+gen_prefix = "GEN."
+number_prefix = "No."
+no_description = "No description available."
+
+[pokedex_entry]
+# Preferred order of game versions when choosing the description, when a
+# Pokémon has several available in the configured language.
+version_priority = [
+    "sword", "shield", "scarlet", "violet", "sun", "moon",
+    "ultra-sun", "ultra-moon", "omega-ruby", "alpha-sapphire",
+]
+
+[behavior]
+default_pokemon_id = 26  # id used when the script is run without arguments
