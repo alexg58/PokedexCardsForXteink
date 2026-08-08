@@ -42,6 +42,7 @@ FONT_SIZE_SECTION = _cfg["fonts"]["section"]
 FONT_SIZE_BODY = _cfg["fonts"]["body"]
 
 SPRITE_BASE_SCALE = _cfg["sprite"]["base_scale"]
+SPRITE_BRIGHTNESS_FACTOR = _cfg["sprite"]["brightness_factor"]
 SPRITE_CEIL_VAL = _cfg["sprite"]["brightness_ceiling"]
 SPRITE_OUTLINE_VAL = _cfg["sprite"]["outline_color"]
 SPRITE_OUTLINE_PX = _cfg["sprite"]["outline_width"]
@@ -275,12 +276,13 @@ def _alpha_threshold(p: int) -> int:
     return 255 if p > 40 else 0
 
 
-def prepare_sprite(sprite_path, scale, ceil_val=SPRITE_CEIL_VAL,
-                    outline_val=SPRITE_OUTLINE_VAL, outline_px=SPRITE_OUTLINE_PX):
-    """Prepares the sprite: crops to its actual content, applies a
-    brightness ceiling (so it matches the rest of the grayscale drawing),
-    adds a light 1px outline, and scales it by `scale` (with
-    Image.NEAREST, to keep the "pixel art" look)."""
+def prepare_sprite(sprite_path, scale, brightness_factor=SPRITE_BRIGHTNESS_FACTOR,
+                    ceil_val=SPRITE_CEIL_VAL, outline_val=SPRITE_OUTLINE_VAL,
+                    outline_px=SPRITE_OUTLINE_PX):
+    """Prepares the sprite: crops to its actual content, darkens it overall
+    by `brightness_factor`, applies a brightness ceiling (so it matches the
+    rest of the grayscale drawing), adds a light 1px outline, and scales it
+    by `scale` (with Image.NEAREST, to keep the "pixel art" look)."""
     im = Image.open(sprite_path).convert("RGBA")
     bbox = im.getbbox()
     if bbox:
@@ -290,6 +292,7 @@ def prepare_sprite(sprite_path, scale, ceil_val=SPRITE_CEIL_VAL,
     alpha = arr[:, :, 3].astype(float)
     rgb = arr[:, :, :3].astype(float)
     gray = 0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]
+    gray = gray * brightness_factor
     gray = np.minimum(gray, ceil_val)
 
     gray_img = Image.fromarray(gray.astype("uint8"), "L")

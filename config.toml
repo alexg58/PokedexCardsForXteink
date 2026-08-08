@@ -29,6 +29,7 @@ body = 19     # everything else: stats, types, data and pokédex entry
 
 [sprite]
 base_scale = 2.5         # pixel-art sprite scale factor (if it fits its slot)
+brightness_factor = 1.0  # overall sprite darkening (0-1, lower = darker)
 brightness_ceiling = 215 # grayscale brightness ceiling (0-255)
 outline_color = 255      # color of the 1px outline around the sprite (0-255)
 outline_width = 1        # width of that outline, in pixels
