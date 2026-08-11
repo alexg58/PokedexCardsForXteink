@@ -52,6 +52,7 @@ UI_TEXTS = {
 }
 DEFAULT_UI_LANGUAGE = "en"
 MAX_RANGE_SIZE = 50
+ENABLE_RANGE_MODE = False  # Cambia a True para reactivar la opción de generar por rango
 
 
 def update_ui_texts(language):
@@ -122,7 +123,8 @@ def generate(use_range, pokemon_id, start_id, end_id, language, brightness_facto
 with gr.Blocks(title="Pokédex Cards") as demo:
     title_md = gr.Markdown(UI_TEXTS[DEFAULT_UI_LANGUAGE]["title"])
 
-    range_mode = gr.Checkbox(label=UI_TEXTS[DEFAULT_UI_LANGUAGE]["range_mode"], value=False)
+    range_mode = gr.Checkbox(label=UI_TEXTS[DEFAULT_UI_LANGUAGE]["range_mode"], value=False,
+                              visible=ENABLE_RANGE_MODE)
 
     with gr.Row():
         pokemon_id = gr.Number(label=UI_TEXTS[DEFAULT_UI_LANGUAGE]["pokemon_id"],
