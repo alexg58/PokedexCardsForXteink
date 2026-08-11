@@ -5,6 +5,7 @@ Usage:
     python3 app.py
 """
 
+import glob
 import os
 import zipfile
 
@@ -85,6 +86,8 @@ def toggle_range_mode(use_range):
 
 def generate(use_range, pokemon_id, start_id, end_id, language, brightness_factor):
     os.makedirs(OUTPUT_DIR, exist_ok=True)
+    for stale_file in glob.glob(f"{OUTPUT_DIR}/*"):
+        os.remove(stale_file)
 
     if not use_range:
         pokemon_id = int(pokemon_id)
