@@ -5,3 +5,4 @@ sprites/
 __pycache__/
 .claude/
 .venv/
+.ruff_cache/

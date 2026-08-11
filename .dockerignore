@@ -1,0 +1,12 @@
+.git
+.venv
+__pycache__
+.ruff_cache
+api-data
+sprites
+fonts
+outputs
+examples
+README.md
+README.en.md
+.claude
