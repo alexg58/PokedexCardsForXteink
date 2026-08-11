@@ -3,3 +3,5 @@ fonts/
 outputs/
 sprites/
 __pycache__/
+.claude/
+.venv/

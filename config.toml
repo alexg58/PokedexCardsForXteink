@@ -29,7 +29,7 @@ body = 19     # everything else: stats, types, data and pokédex entry
 
 [sprite]
 base_scale = 2.5         # pixel-art sprite scale factor (if it fits its slot)
-brightness_factor = 1.0  # overall sprite darkening (0-1, lower = darker)
+brightness_factor = 0.7  # overall sprite darkening (0-1, lower = darker)
 brightness_ceiling = 215 # grayscale brightness ceiling (0-255)
 outline_color = 255      # color of the 1px outline around the sprite (0-255)
 outline_width = 1        # width of that outline, in pixels
@@ -125,8 +125,8 @@ no_description = "No description available."
 # Preferred order of game versions when choosing the description, when a
 # Pokémon has several available in the configured language.
 version_priority = [
-    "sword", "shield", "scarlet", "violet", "sun", "moon",
-    "ultra-sun", "ultra-moon", "omega-ruby", "alpha-sapphire",
+    "omega-ruby", "alpha-sapphire", "sun", "moon",
+    "ultra-sun", "ultra-moon", "sword", "shield", "scarlet", "violet",
 ]
 
 [behavior]

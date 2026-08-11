@@ -94,33 +94,33 @@ def get_generation_data(generation_id):
     return _read_json(f"{BASE_DATA}/generation/{generation_id}/index.json")
 
 
-def _localized_name(names, fallback):
+def _localized_name(names, fallback, language=LANGUAGE):
     for n in names:
-        if n["language"]["name"] == LANGUAGE:
+        if n["language"]["name"] == language:
             return n["name"]
     return fallback
 
 
-def get_generation(species):
+def get_generation(species, language=LANGUAGE):
     gen_id = _id_from_url(species["generation"]["url"])
     data = get_generation_data(gen_id)
-    full_name = _localized_name(data["names"], species["generation"]["name"])
+    full_name = _localized_name(data["names"], species["generation"]["name"], language)
     # "Generación I" / "Generation I" -> "GEN. I" (to fit the badge)
     roman = full_name.split()[-1]
-    return f"{TEXTS['gen_prefix']} {roman}"
+    return f"{_cfg['texts'][language]['gen_prefix']} {roman}"
 
 
-def get_genus(species):
+def get_genus(species, language=LANGUAGE):
     for g in species["genera"]:
-        if g["language"]["name"] == LANGUAGE:
+        if g["language"]["name"] == language:
             return g["genus"]
     return ""
 
 
-def get_flavor_text(species):
-    entries = [f for f in species["flavor_text_entries"] if f["language"]["name"] == LANGUAGE]
+def get_flavor_text(species, language=LANGUAGE):
+    entries = [f for f in species["flavor_text_entries"] if f["language"]["name"] == language]
     if not entries:
-        return TEXTS["no_description"]
+        return _cfg["texts"][language]["no_description"]
     by_version = {f["version"]["name"]: f for f in entries}
     text = next(
         (by_version[v]["flavor_text"] for v in FLAVOR_VERSION_PRIORITY if v in by_version),
@@ -317,7 +317,8 @@ def prepare_sprite(sprite_path, scale, brightness_factor=SPRITE_BRIGHTNESS_FACTO
 # ---------------------------------------------------------------------------
 
 def draw_sprite_and_info(img, draw, top_y, sprite_x, info_x, content_right,
-                          sprite_path, types, height_m, weight_kg, capture_rate, font):
+                          sprite_path, types, height_m, weight_kg, capture_rate, font,
+                          texts=TEXTS, brightness_factor=SPRITE_BRIGHTNESS_FACTOR):
     """Draws the Pokémon sprite (left) side by side with a column of its
     types and basic data (right). Returns the total height used."""
     sprite_box_w = info_x - sprite_x - 18
@@ -332,7 +333,7 @@ def draw_sprite_and_info(img, draw, top_y, sprite_x, info_x, content_right,
     fit_scale = min(sprite_box_w / orig_w, sprite_box_h / orig_h)
     scale = min(SPRITE_BASE_SCALE, fit_scale)
 
-    sprite = prepare_sprite(sprite_path, scale)
+    sprite = prepare_sprite(sprite_path, scale, brightness_factor=brightness_factor)
     sx = int(sprite_x + (sprite_box_w - sprite.width) // 2)
     sy = int(top_y + (sprite_box_h - sprite.height) // 2)
     img.paste(sprite, (sx, sy))
@@ -340,9 +341,9 @@ def draw_sprite_and_info(img, draw, top_y, sprite_x, info_x, content_right,
     # Compute how many rows the types will take beforehand (they can share
     # a row or wrap to a new one) to vertically center the whole column
     # relative to the sprite.
-    data_list = ((TEXTS["height"], f"{height_m:.1f} m"),
-                 (TEXTS["weight"], f"{weight_kg:.1f} kg"),
-                 (TEXTS["ratio"], str(capture_rate)))
+    data_list = ((texts["height"], f"{height_m:.1f} m"),
+                 (texts["weight"], f"{weight_kg:.1f} kg"),
+                 (texts["ratio"], str(capture_rate)))
 
     type_rows = 1
     row_w = 0
@@ -377,11 +378,12 @@ def draw_sprite_and_info(img, draw, top_y, sprite_x, info_x, content_right,
     return max(sprite_box_h, iy - top_y)
 
 
-def draw_stats_box(draw, x, y, w, stats, stats_total, font_section, font_body):
+def draw_stats_box(draw, x, y, w, stats, stats_total, font_section, font_body,
+                    stat_names=STAT_NAMES, texts=TEXTS):
     row_gap = 27
     band = 18
     box_h = 24 + row_gap * len(STAT_ORDER) + 34 + 12
-    draw_section_box(draw, x, y, w, box_h, TEXTS["stats_title"], font_section,
+    draw_section_box(draw, x, y, w, box_h, texts["stats_title"], font_section,
                       band_color=165, band_width=band)
 
     stats_x = x + band + 6
@@ -389,7 +391,7 @@ def draw_stats_box(draw, x, y, w, stats, stats_total, font_section, font_body):
     iy = y + 26
     for key in STAT_ORDER:
         draw_stat_bar(draw, stats_x, iy, stats_w, 11,
-                      STAT_NAMES[key], stats[key], font_body)
+                      stat_names[key], stats[key], font_body)
         iy += row_gap
 
     # Line + total: the number aligned with the numbers column above, and
@@ -398,7 +400,7 @@ def draw_stats_box(draw, x, y, w, stats, stats_total, font_section, font_body):
     draw.line([stats_x, iy, stats_x + stats_w, iy], fill=0, width=2)
     iy += 8
     num_x = stat_number_x(stats_x, stats_w)
-    total_label = TEXTS["total"]
+    total_label = texts["total"]
     label_w = draw.textlength(total_label, font=font_body)
     draw.text((num_x - label_w - 10, iy), total_label, font=font_body, fill=0)
     draw.text((num_x, iy), str(stats_total), font=font_body, fill=0)
@@ -406,7 +408,7 @@ def draw_stats_box(draw, x, y, w, stats, stats_total, font_section, font_body):
     return box_h
 
 
-def draw_flavor_box(draw, x, y, w, flavor, font_section, font_body):
+def draw_flavor_box(draw, x, y, w, flavor, font_section, font_body, texts=TEXTS):
     band = 18
     inner_pad = band + 10
     text_max_w = w - 2 * inner_pad
@@ -422,7 +424,7 @@ def draw_flavor_box(draw, x, y, w, flavor, font_section, font_body):
         last = wrapped[-1]
         wrapped[-1] = (last[:-3].rstrip() if len(last) > 3 else last) + "..."
 
-    draw_section_box(draw, x, y, w, box_h, TEXTS["entry_title"], font_section,
+    draw_section_box(draw, x, y, w, box_h, texts["entry_title"], font_section,
                       band_color=165, band_width=band)
 
     ty = y + top_pad
@@ -433,22 +435,28 @@ def draw_flavor_box(draw, x, y, w, flavor, font_section, font_body):
     return box_h
 
 
-def build_entry(pokemon_id):
+def build_entry(pokemon_id, language=None, brightness_factor=None):
+    language = language or LANGUAGE
+    brightness_factor = SPRITE_BRIGHTNESS_FACTOR if brightness_factor is None else brightness_factor
+    texts = _cfg["texts"][language]
+    stat_names = _cfg["stats"]["names"][language]
+    type_names = _cfg["types"]["names"][language]
+
     data = get_pokemon_data(pokemon_id)
     species = get_species_data(pokemon_id)
     sprite_path = get_pixel_sprite(pokemon_id)
 
     name = data["name"].capitalize()
-    genus = get_genus(species)
+    genus = get_genus(species, language)
     height_m = data["height"] / 10  # decimeters -> meters
     weight_kg = data["weight"] / 10  # hectograms -> kg
     capture_rate = species["capture_rate"]
-    types: list[str] = [str(TYPE_NAMES.get(t["type"]["name"], t["type"]["name"].capitalize()))
+    types: list[str] = [str(type_names.get(t["type"]["name"], t["type"]["name"].capitalize()))
                          for t in data["types"]]
     stats = {s["stat"]["name"]: s["base_stat"] for s in data["stats"]}
     stats_total = sum(stats.values())
-    flavor = get_flavor_text(species)
-    generation = get_generation(species)
+    flavor = get_flavor_text(species, language)
+    generation = get_generation(species, language)
 
     img = Image.new("L", (W, H), color=255)
     draw = ImageDraw.Draw(img)
@@ -471,7 +479,7 @@ def build_entry(pokemon_id):
     top_y = header_h + 16
 
     # ---- Name card: pokéball + number + name + generation ----------------
-    num_text = f"{TEXTS['number_prefix']}{pokemon_id:03d}"
+    num_text = f"{texts['number_prefix']}{pokemon_id:03d}"
     card_h = draw_name_card(draw, MARGIN, top_y, content_w, num_text,
                              name, genus, generation, f_card)
     top_y += card_h + GAP
@@ -482,23 +490,24 @@ def build_entry(pokemon_id):
     # remaining space.
     badge_total_w = sum(draw.textlength(t, font=f_body) + 14 + 8 for t in types) - 8
     data_w = max(draw.textlength(l, font=f_body) + 8 + draw.textlength(v, font=f_body)
-                 for l, v in ((TEXTS["height"], f"{height_m:.1f} m"),
-                              (TEXTS["weight"], f"{weight_kg:.1f} kg"),
-                              (TEXTS["ratio"], str(capture_rate))))
+                 for l, v in ((texts["height"], f"{height_m:.1f} m"),
+                              (texts["weight"], f"{weight_kg:.1f} kg"),
+                              (texts["ratio"], str(capture_rate))))
     info_w_needed = min(max(badge_total_w, data_w, 140), 230)
     info_x = content_right - info_w_needed
 
     row_h = draw_sprite_and_info(img, draw, top_y, MARGIN, info_x, content_right,
-                                  sprite_path, types, height_m, weight_kg, capture_rate, f_body)
+                                  sprite_path, types, height_m, weight_kg, capture_rate, f_body,
+                                  texts=texts, brightness_factor=brightness_factor)
     top_y += row_h + GAP
 
     # ---- Box: stats (with gray side bands) --------------------------------
     stats_box_h = draw_stats_box(draw, MARGIN, top_y, content_w, stats, stats_total,
-                                  f_section, f_body)
+                                  f_section, f_body, stat_names=stat_names, texts=texts)
     top_y += stats_box_h + GAP * 1.5
 
     # ---- Box: pokédex entry (lore), full width -----------------------------
-    draw_flavor_box(draw, MARGIN, top_y, content_w, flavor, f_section, f_body)
+    draw_flavor_box(draw, MARGIN, top_y, content_w, flavor, f_section, f_body, texts=texts)
 
     return img
 
