@@ -5,6 +5,10 @@
 Generador de tarjetas estilo pokédex retro en formato .bmp, pensadas para
 usarse como fondo de pantalla en los lectores **Xteink**.
 
+La aplicación está disponible en [https://pokedexcardsforxteink.onrender.com/](https://pokedexcardsforxteink.onrender.com/).
+
+> Para generar varias tarjetas a la vez es necesario descargar y ejecutar la aplicación en local: el plan gratuito de Render es bastante limitado y esa función resultaba extremadamente lenta, por lo que está desactivada en la versión web.
+
 ## Ejemplos de salida
 
 | Charizard | Grovyle | Morpeko |

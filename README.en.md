@@ -5,6 +5,10 @@
 Retro Pokédex-style card generator in .bmp format, designed to be used as
 wallpaper on **Xteink** e-readers.
 
+The app is available at [https://pokedexcardsforxteink.onrender.com/](https://pokedexcardsforxteink.onrender.com/).
+
+> To generate several cards at once you need to download and run the app locally: Render's free plan is quite limited and that feature turned out to be extremely slow, so it's disabled in the web version.
+
 ## Sample output
 
 | Charizard | Grovyle | Morpeko |
